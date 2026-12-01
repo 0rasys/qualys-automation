@@ -30,8 +30,10 @@ class QualysClient:
         # Report management - use config value or default
         if reports_config:
             self.max_running_reports = reports_config.max_running_reports
+            self.default_download_path = Path(reports_config.download_path)
         else:
             self.max_running_reports = 8
+            self.default_download_path = Path.home() / "Downloads"
         
         # Initialize session
         self.session = requests.Session()
@@ -58,7 +60,9 @@ class QualysClient:
     def _make_request(self, method: str, endpoint: str, **kwargs) -> requests.Response:
         """Make HTTP request with error handling, retries and rate limiting"""
         url = f"{self.base_url}{endpoint}"
-        
+        # requests ignores session.timeout: the timeout must be passed per request
+        kwargs.setdefault('timeout', self.config.timeout)
+
         # Check rate limiting before making request
         self._check_rate_limit()
         
@@ -94,6 +98,16 @@ class QualysClient:
         
         raise APIError("Unexpected error in request handling")
     
+    def _get_download_dir(self, download_path: Optional[str] = None) -> Path:
+        """
+        Return the download directory (created if needed).
+        Uses download_path if given (--output-folder), otherwise
+        reports.download_path from settings.json.
+        """
+        download_dir = Path(download_path) if download_path else self.default_download_path
+        download_dir.mkdir(parents=True, exist_ok=True)
+        return download_dir
+
     def _check_rate_limit(self):
         """Check if we're approaching rate limits and warn user"""
         if self.rate_limit_remaining is not None:
@@ -208,13 +222,7 @@ class QualysClient:
             safe_ref = scan_ref.replace('/', '_').replace('\\', '_')
             filename = f"{safe_ref}.csv"
 
-            # Determine download directory
-            if download_path:
-                download_dir = Path(download_path)
-            else:
-                download_dir = Path.home() / "Downloads"
-
-            download_dir.mkdir(exist_ok=True)
+            download_dir = self._get_download_dir(download_path)
             filepath = download_dir / filename
 
             # Save to file
@@ -259,13 +267,7 @@ class QualysClient:
             else:
                 extension = output_format.lower()
 
-            # Determine download directory
-            if download_path:
-                download_dir = Path(download_path)
-            else:
-                download_dir = Path.home() / "Downloads"
-
-            download_dir.mkdir(exist_ok=True)
+            download_dir = self._get_download_dir(download_path)
             filepath = download_dir / filename
 
             # Save to file
@@ -406,13 +408,7 @@ class QualysClient:
             safe_title = safe_title.replace(" ", "_")
             filename = f"{safe_title}.{output_format}"
             
-            # Determine download directory
-            if download_path:
-                download_dir = Path(download_path)
-            else:
-                download_dir = Path.home() / "Downloads"
-            
-            download_dir.mkdir(exist_ok=True)
+            download_dir = self._get_download_dir(download_path)
             filepath = download_dir / filename
             
             # Download the report

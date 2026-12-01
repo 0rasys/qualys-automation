@@ -48,6 +48,8 @@ logs/
 Downloads/
 *.csv
 *.pdf
+# ...sauf les fichiers d'exemple fournis
+!examples/*.csv
 
 # OS
 .DS_Store

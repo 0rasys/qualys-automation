@@ -9,6 +9,20 @@ from typing import Dict, Any, Optional, List
 from dataclasses import dataclass
 from dotenv import load_dotenv
 
+from .exceptions import ConfigurationError
+
+
+# Racine du projet (dossier contenant main.py). Tous les chemins relatifs
+# (config/, .env, logs/, Downloads/) sont résolus à partir d'ici, ce qui
+# permet de lancer le script depuis n'importe quel dossier.
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+def resolve_path(path: str) -> Path:
+    """Retourne un chemin absolu : les chemins relatifs partent de la racine du projet."""
+    p = Path(path).expanduser()
+    return p if p.is_absolute() else PROJECT_ROOT / p
+
 
 @dataclass
 class APIConfig:
@@ -58,54 +72,45 @@ class ConfigManager:
     """Central configuration manager"""
     
     def __init__(self, config_dir: str = "config"):
-        self.config_dir = Path(config_dir)
-        
-        # Load environment variables
-        load_dotenv()
-        
+        self.config_dir = resolve_path(config_dir)
+
+        # Load environment variables from <projet>/.env
+        load_dotenv(PROJECT_ROOT / ".env")
+
         # Load configuration files
-        self._settings = self._load_settings()
-        self._templates = self._load_templates()
-        
-        # Validate required environment variables
-        self._validate_credentials()
-    
-    def _load_settings(self) -> Dict[str, Any]:
-        """Load settings from JSON file"""
-        settings_file = self.config_dir / "settings.json"
-        
-        if not settings_file.exists():
-            raise FileNotFoundError(f"Settings file not found: {settings_file}")
-        
-        with open(settings_file, 'r', encoding='utf-8') as f:
-            return json.load(f)
-    
-    def _load_templates(self) -> Dict[str, Any]:
-        """Load templates from JSON file"""
-        templates_file = self.config_dir / "templates.json"
-        
-        if not templates_file.exists():
-            raise FileNotFoundError(f"Templates file not found: {templates_file}")
-        
-        with open(templates_file, 'r', encoding='utf-8') as f:
-            return json.load(f)
-    
+        self._settings = self._load_json("settings.json")
+        self._templates = self._load_json("templates.json")
+
+    def _load_json(self, filename: str) -> Dict[str, Any]:
+        """Load a JSON configuration file from the config directory"""
+        path = self.config_dir / filename
+
+        if not path.exists():
+            raise ConfigurationError(f"Fichier de configuration introuvable : {path}")
+
+        try:
+            with open(path, 'r', encoding='utf-8') as f:
+                return json.load(f)
+        except json.JSONDecodeError as e:
+            raise ConfigurationError(f"JSON invalide dans {path} : {e}")
+
     def _validate_credentials(self):
         """Validate that required credentials are present"""
         username = os.getenv("QUALYS_USERNAME")
         password = os.getenv("QUALYS_PASSWORD")
-        
+
         if not username or not password:
-            raise ValueError(
-                "Missing Qualys credentials. Please set QUALYS_USERNAME and QUALYS_PASSWORD "
-                "environment variables or create a .env file from .env.example"
+            raise ConfigurationError(
+                "Identifiants Qualys manquants. Renseignez QUALYS_USERNAME et QUALYS_PASSWORD "
+                f"dans le fichier {PROJECT_ROOT / '.env'} (copie de .env.example)"
             )
-    
+
     @property
     def api(self) -> APIConfig:
-        """Get API configuration"""
+        """Get API configuration (validates credentials first)"""
+        self._validate_credentials()
         api_config = self._settings["api"]
-        
+
         return APIConfig(
             base_url=api_config["base_url"],
             username=os.getenv("QUALYS_USERNAME"),
@@ -118,13 +123,19 @@ class ConfigManager:
     @property
     def reports(self) -> ReportsConfig:
         """Get reports configuration"""
-        reports_config = self._settings["reports"]
+        reports_config = dict(self._settings["reports"])
+        reports_config["download_path"] = str(
+            resolve_path(reports_config.get("download_path", "Downloads"))
+        )
         return ReportsConfig(**reports_config)
-    
+
     @property
     def logging(self) -> LoggingConfig:
         """Get logging configuration"""
-        logging_config = self._settings["logging"]
+        logging_config = dict(self._settings["logging"])
+        logging_config["file"] = str(
+            resolve_path(logging_config.get("file", "logs/qualys_automation.log"))
+        )
         return LoggingConfig(**logging_config)
     
     def get_scan_templates(self) -> List[Dict[str, Any]]:
