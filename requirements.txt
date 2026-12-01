@@ -1,13 +1,7 @@
-# Core dependencies
+# Dépendances nécessaires à Qualys Automation
+# Installation : pip install -r requirements.txt
+
+# Requêtes HTTP vers l'API Qualys
 requests>=2.31.0
+# Lecture du fichier .env (identifiants)
 python-dotenv>=1.0.0
-
-# Optional dependencies for interactive menus
-inquirer>=3.1.3
-
-# Development dependencies (optional)
-# pytest>=7.4.0
-# pytest-cov>=4.1.0
-# mypy>=1.5.0
-# black>=23.7.0
-# flake8>=6.1.0

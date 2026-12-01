@@ -1,177 +1,72 @@
-# Changelog - Qualys Automation v0.5
+# Changelog
 
-## [Refactoring] - 2025-09-30
+Toutes les évolutions notables de ce projet sont documentées ici.
 
-### 🔒 Sécurité
-
-#### Ajouté
-- **`.gitignore`** : Fichier pour exclure les données sensibles du versioning
-  - Exclusion de `.env` (credentials)
-  - Exclusion des logs, downloads, et bases de données
-  - Exclusion des fichiers Python compilés et caches
-
-- **`.env.example`** : Template de configuration sans credentials
-  - Guide pour la configuration initiale
-  - Documentation des variables requises
-
-#### Modifié
-- Les credentials ne sont plus exposés dans le repository
-
-### 🐛 Corrections de Bugs
-
-#### Supprimé
-- **Fonction `main()` dupliquée** (lignes 200-233 de l'ancien code)
-  - La première définition était complètement ignorée
-  - Code mort supprimé pour éviter la confusion
-
-### ✨ Nouvelles Fonctionnalités
-
-#### Ajouté
-- **Système de logging complet** ([`main.py`](main.py:22-36))
-  - Logs dans fichier et console simultanément
-  - Configuration basée sur `settings.json`
-  - Création automatique du dossier `logs/`
-  - Niveaux de log configurables
-
-- **Gestion améliorée du polling des rapports** ([`main.py`](main.py:207-266))
-  - Fonction `wait_for_reports_completion()` avec timeout
-  - Détection des rapports en erreur ou annulés
-  - Logging de progression toutes les 2 minutes
-  - Gestion robuste des exceptions
-
-### 🔧 Améliorations
-
-#### Refactorisé
-- **Code modulaire et réutilisable**
-  - `process_network_scans_csv()` : Traitement des scans CSV
-  - `process_network_scans_pdf()` : Traitement des scans PDF avec batching
-  - `process_agent_scans()` : Traitement des scans agent
-  - `wait_for_reports_completion()` : Polling centralisé
-
-#### Amélioré
-- **Utilisation de la configuration** au lieu de valeurs hardcodées
-  - `batch_size` depuis `config.reports.creation_controls["batch_size"]`
-  - `pause_between_reports` depuis la configuration
-  - `max_wait_for_slots` depuis la configuration
-  - `slot_check_interval` depuis la configuration
-
-- **Gestion d'erreurs renforcée**
-  - Try-catch autour de chaque création de rapport
-  - Logging détaillé de toutes les erreurs
-  - Messages utilisateur clairs et informatifs
-  - Continuation du traitement même en cas d'erreur partielle
-
-- **Parser CSV amélioré** ([`main.py`](main.py:88-204))
-  - Validation de l'existence du fichier avant parsing
-  - Messages d'erreur plus détaillés
-  - Logging de toutes les opérations
-
-- **Type hints ajoutés**
-  - Toutes les fonctions ont des annotations de type
-  - Meilleure documentation du code
-  - Support IDE amélioré
-
-### 📚 Documentation
-
-#### Ajouté
-- **`README.md`** : Documentation complète du projet
-  - Guide d'installation
-  - Exemples d'utilisation
-  - Description de l'architecture
-  - Guide de configuration
-  - Section dépannage
-  - Exemples pratiques
-
-- **`requirements.txt`** : Liste des dépendances Python
-  - Dépendances principales
-  - Dépendances optionnelles
-  - Dépendances de développement (commentées)
-
-- **`CHANGELOG.md`** : Ce fichier
-  - Historique des modifications
-  - Documentation des changements
-
-#### Amélioré
-- **Docstrings** : Toutes les fonctions documentées
-  - Description claire de la fonction
-  - Arguments avec types
-  - Valeurs de retour documentées
-
-### 🗑️ Nettoyage
-
-#### Identifié (non supprimé)
-- **`src/ui/menu_manager.py`** : Module non utilisé (282 lignes)
-  - Conservé pour usage futur potentiel
-  - Peut être supprimé si non nécessaire
-
-### 📊 Métriques
-
-#### Avant Refactoring
-- Lignes de code : ~394 (main.py)
-- Fonctions dupliquées : 1
-- Logging : 0%
-- Documentation : Faible
-- Gestion d'erreurs : Basique
-
-#### Après Refactoring
-- Lignes de code : ~587 (main.py, mieux organisé)
-- Fonctions dupliquées : 0
-- Logging : 100%
-- Documentation : Complète
-- Gestion d'erreurs : Robuste
-
-### 🎯 Bénéfices
-
-1. **Sécurité** : Credentials protégés
-2. **Maintenabilité** : Code modulaire et documenté
-3. **Fiabilité** : Gestion d'erreurs robuste
-4. **Traçabilité** : Logging complet
-5. **Lisibilité** : Code clair et bien structuré
-6. **Configuration** : Utilisation cohérente des paramètres
-
-### 🔄 Migration
-
-Pour migrer depuis l'ancienne version :
-
-1. **Sauvegarder vos credentials**
-   ```bash
-   # Copier les credentials depuis l'ancien .env
-   cp .env .env.backup
-   ```
-
-2. **Mettre à jour le code**
-   ```bash
-   git pull
-   ```
-
-3. **Vérifier la configuration**
-   ```bash
-   # S'assurer que .env existe et contient vos credentials
-   cat .env
-   ```
-
-4. **Tester**
-   ```bash
-   python main.py --help
-   ```
-
-### ⚠️ Breaking Changes
-
-Aucun breaking change - L'interface CLI reste identique.
-
-### 🐛 Bugs Connus
-
-Aucun bug connu après le refactoring.
-
-### 📝 Notes
-
-- Le code reste simple et lisible
-- Toutes les fonctionnalités existantes sont préservées
-- Les performances sont améliorées grâce au batching optimisé
-- Le logging permet un meilleur diagnostic des problèmes
+Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet utilise le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ---
 
-**Contributeurs** : Kilo Code  
-**Date** : 2025-09-30  
-**Version** : 0.5 (Refactored)
+## [0.6.0] - 2026-12-01
+
+### 📚 Documentation
+- **README entièrement réécrit** : présentation pour débutants, démarrage rapide en 5 étapes, tableau des commandes, emplacement des fichiers. Les références à des fichiers inexistants (`src/ui/menu_manager.py`, `data/qualys_vuln.db`, `LICENSE`) ont été retirées.
+- **Nouveau dossier `docs/`** :
+  - `INSTALLATION.md` : installation pas à pas (Windows, Linux, macOS), de l'installation de Python jusqu'au premier test.
+  - `UTILISATION.md` : chaque mode en détail, format du CSV d'entrée, fichiers produits, logs, quota API, automatisation.
+  - `CONFIGURATION.md` : référence de toutes les clés de `settings.json`, `templates.json` et `.env`, en précisant celles qui sont réellement utilisées.
+  - `ARCHITECTURE.md` : fonctionnement interne, flux de chaque mode, appels API, procédure de release.
+  - `DEPANNAGE.md` : erreurs courantes et solutions, FAQ, glossaire.
+- `.env.example` est commenté pas à pas.
+- Ajout d'un fichier d'exemple : `examples/scans_exemple.csv`.
+
+### ✨ Ajouté
+- Mode `--get30` : liste les scans des 30 derniers jours et produit un CSV (`id,title`) directement réutilisable avec `--scan-reseau`.
+- Option `--version` (`-V`).
+- Le numéro de version est centralisé dans `src/__init__.py` (`__version__`).
+- Rotation automatique du fichier de log (`max_bytes`, `backup_count`), avec écriture en UTF-8.
+
+### 🔄 Modifié
+- **Dossier de téléchargement par défaut** : sans `--output-folder`, les fichiers sont désormais enregistrés dans `reports.download_path` de `settings.json`, soit par défaut `<projet>/Downloads`. Avant, ils allaient dans `~/Downloads`. Pour retrouver l'ancien comportement : `"download_path": "~/Downloads"`.
+- Les chemins (`config/`, `.env`, `logs/`, `Downloads/`) sont résolus à partir du dossier du projet : l'outil peut être lancé depuis n'importe quel dossier.
+- `--help` et `--version` fonctionnent sans fichier `.env`.
+- Les erreurs de configuration (fichier absent, JSON invalide, identifiants manquants) affichent un message clair au lieu d'une trace Python.
+
+### 🐛 Corrigé
+- `api.timeout` n'avait aucun effet. Il est maintenant appliqué à chaque requête.
+- Plantage possible à l'affichage des emojis sur les consoles Windows (encodage cp1252).
+- Création des dossiers de sortie imbriqués (`mkdir` avec `parents=True`).
+
+### 🗑️ Supprimé
+- Dépendance `inquirer`, qui n'était pas utilisée.
+
+---
+
+## [0.5.0] - 2025-09-30
+
+Refactoring majeur.
+
+### 🔒 Sécurité
+- Ajout de `.gitignore` : exclusion de `.env`, des logs, des téléchargements, des bases de données et des caches Python.
+- Ajout de `.env.example` : les identifiants ne sont plus dans le dépôt.
+
+### ✨ Ajouté
+- Système de logging (fichier) configuré par `settings.json`.
+- `wait_for_reports_completion()` : suivi de l'état des rapports, avec timeout et détection des rapports en erreur ou annulés.
+
+### 🔧 Modifié
+- Code découpé en fonctions par mode : `process_network_scans_csv`, `process_network_scans_pdf`, `process_agent_scans`.
+- Utilisation de la configuration (`batch_size`, `pause_between_reports`, `max_wait_for_slots`, `slot_check_interval`) à la place de valeurs écrites en dur.
+- Gestion d'erreurs renforcée : le traitement continue en cas d'échec sur un élément.
+- Parser CSV : validation du fichier et messages d'erreur détaillés.
+- Annotations de type et docstrings sur toutes les fonctions.
+
+### 🐛 Corrigé
+- Suppression d'une fonction `main()` dupliquée.
+
+---
+
+## [0.3] - 2025-07-29
+
+Versions initiales (branche `dev-v0.3`) : téléchargement de scans réseau CSV/PDF et de rapports agents.
+
+[0.6.0]: https://github.com/0rasys/qualys-automation/releases/tag/v0.6.0

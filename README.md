@@ -1,340 +1,191 @@
-# Qualys Automation v0.5
+# Qualys Automation
 
-Outil CLI Python pour automatiser le téléchargement de scans et rapports depuis l'API Qualys.
+> Outil en ligne de commande (Python) qui **télécharge automatiquement des scans et des rapports depuis Qualys**, sans passer par l'interface web.
 
-## 🚀 Fonctionnalités
-
-- ✅ Téléchargement de scans réseau (VM/PC) en CSV ou PDF
-- ✅ Téléchargement de scans agent (host-based)
-- ✅ Support de multiples formats CSV
-- ✅ Gestion automatique des batches pour les rapports PDF
-- ✅ Rate limiting et gestion des quotas API
-- ✅ Logging complet des opérations
-- ✅ Support de proxy
-- ✅ Gestion robuste des erreurs avec retry automatique
-
-## 📋 Prérequis
-
-- Python 3.7+
-- Compte Qualys avec accès API
-- Connexion réseau (avec proxy optionnel)
-
-## 🔧 Installation
-
-1. **Cloner le repository**
-```bash
-git clone <repository-url>
-cd qualys-automation-dev-v0.5
-```
-
-2. **Installer les dépendances**
-```bash
-pip install -r requirements.txt
-```
-
-3. **Configurer les credentials**
-```bash
-# Copier le fichier d'exemple
-cp .env.example .env
-
-# Éditer .env avec vos credentials
-nano .env
-```
-
-Remplir les informations suivantes dans `.env`:
-```env
-QUALYS_USERNAME=votre_username
-QUALYS_PASSWORD=votre_password
-```
-
-4. **Configurer les paramètres** (optionnel)
-
-Éditer `config/settings.json` pour ajuster:
-- URL de l'API Qualys
-- Configuration du proxy
-- Paramètres de rate limiting
-- Taille des batches pour les rapports
-- Chemins de téléchargement
-
-## 📖 Utilisation
-
-### Scans Réseau en CSV
-
-Télécharger des scans réseau au format CSV à partir d'un fichier de liste:
-
-```bash
-python main.py --scan-reseau scans.csv --csv
-```
-
-### Scans Réseau en PDF
-
-Télécharger des scans réseau au format PDF:
-
-```bash
-python main.py --scan-reseau scans.csv --pdf
-```
-
-### Scans Agent
-
-Télécharger les rapports agent (host-based):
-
-```bash
-python main.py --scan-agent
-```
-
-### Options Avancées
-
-**Spécifier un dossier de sortie:**
-```bash
-python main.py --scan-reseau scans.csv --pdf --output-folder ./mes-rapports
-```
-
-**Aide:**
-```bash
-python main.py --help
-```
-
-## 📄 Format du Fichier CSV
-
-Le fichier CSV peut avoir plusieurs formats:
-
-### Format 1: Colonnes standard
-```csv
-id,title
-scan/1234567890.12345,Mon Scan 1
-scan/1234567890.12346,Mon Scan 2
-```
-
-### Format 2: Liste simple d'IDs
-```csv
-scan_id
-scan/1234567890.12345
-scan/1234567890.12346
-```
-
-### Format 3: Format générique (2+ colonnes)
-```csv
-scan_ref,scan_name
-1234567890.12345,Mon Scan 1
-1234567890.12346,Mon Scan 2
-```
-
-## 🏗️ Architecture
-
-```
-qualys-automation-dev-v0.5/
-├── main.py                    # Point d'entrée CLI
-├── .env                       # Credentials (non versionné)
-├── .env.example              # Template de configuration
-├── .gitignore                # Fichiers à ignorer
-├── README.md                 # Cette documentation
-├── config/
-│   ├── settings.json         # Configuration système
-│   └── templates.json        # Templates de rapports Qualys
-├── src/
-│   ├── api/
-│   │   └── qualys_client.py  # Client API Qualys
-│   ├── core/
-│   │   ├── config.py         # Gestionnaire de configuration
-│   │   └── exceptions.py     # Exceptions personnalisées
-│   └── ui/
-│       └── menu_manager.py   # Gestion des menus (optionnel)
-├── data/
-│   └── qualys_vuln.db        # Base de données SQLite
-├── logs/
-│   └── qualys_automation.log # Logs d'exécution
-└── Downloads/                 # Dossier de téléchargement par défaut
-```
-
-## ⚙️ Configuration
-
-### settings.json
-
-Paramètres principaux dans `config/settings.json`:
-
-```json
-{
-  "api": {
-    "base_url": "qualysapi.qualys.eu",
-    "timeout": 30,
-    "max_retries": 3,
-    "proxy": {
-      "enabled": true,
-      "url": "http://127.0.0.1:3128"
-    }
-  },
-  "reports": {
-    "max_concurrent": 8,
-    "download_path": "Downloads",
-    "creation_controls": {
-      "batch_size": 4,
-      "max_wait_for_slots": 1800,
-      "slot_check_interval": 30,
-      "pause_between_reports": 2
-    }
-  },
-  "logging": {
-    "level": "INFO",
-    "file": "logs/qualys_automation.log"
-  }
-}
-```
-
-### templates.json
-
-Définit les templates de rapports Qualys à utiliser:
-
-```json
-{
-  "scan_based_reports": [
-    {
-      "name": "Standard PDF Report",
-      "template_id": "92297436",
-      "output_format": "pdf"
-    }
-  ],
-  "host_based_reports": [
-    {
-      "name": "PCI HostBased Report",
-      "template_id": "92297434",
-      "output_format": "pdf"
-    }
-  ]
-}
-```
-
-## 📊 Logging
-
-Les logs sont automatiquement créés dans `logs/qualys_automation.log` et incluent:
-
-- Toutes les opérations API
-- Erreurs et avertissements
-- Progression des téléchargements
-- Informations de rate limiting
-
-Niveau de log configurable: `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`
-
-## 🔒 Sécurité
-
-⚠️ **IMPORTANT**: Ne jamais commiter le fichier `.env` contenant vos credentials!
-
-Le fichier `.gitignore` est configuré pour exclure:
-- `.env` (credentials)
-- `logs/` (logs d'exécution)
-- `Downloads/` (fichiers téléchargés)
-- `*.db` (bases de données)
-
-## 🐛 Dépannage
-
-### Erreur de connexion API
-
-```
-❌ Erreur API Qualys: API connection failed
-```
-
-**Solutions:**
-1. Vérifier les credentials dans `.env`
-2. Vérifier la configuration du proxy
-3. Vérifier la connectivité réseau
-4. Consulter les logs: `logs/qualys_automation.log`
-
-### Rate Limit Atteint
-
-```
-⚠️ ATTENTION: Seulement X requêtes API restantes!
-```
-
-**Solutions:**
-1. Attendre la réinitialisation du quota (généralement 1 heure)
-2. Réduire la taille des batches dans `settings.json`
-3. Espacer les exécutions
-
-### Timeout des Rapports
-
-```
-⚠️ Timeout atteint: X rapport(s) non terminé(s)
-```
-
-**Solutions:**
-1. Augmenter `max_wait_for_slots` dans `settings.json`
-2. Réduire `batch_size` pour moins de rapports simultanés
-3. Vérifier l'état des rapports dans l'interface Qualys
-
-## 📝 Exemples d'Utilisation
-
-### Exemple 1: Téléchargement CSV Simple
-
-```bash
-# Créer un fichier scans.csv
-echo "id,title" > scans.csv
-echo "scan/1234567890.12345,Scan Production" >> scans.csv
-
-# Télécharger
-python main.py --scan-reseau scans.csv --csv
-```
-
-### Exemple 2: Rapports PDF avec Dossier Personnalisé
-
-```bash
-# Créer le dossier de sortie
-mkdir -p ./rapports-mensuels
-
-# Télécharger les rapports PDF
-python main.py --scan-reseau scans.csv --pdf --output-folder ./rapports-mensuels
-```
-
-### Exemple 3: Scans Agent Automatiques
-
-```bash
-# Télécharger tous les rapports agent configurés
-python main.py --scan-agent
-```
-
-## 🔄 Workflow Typique
-
-1. **Préparer la liste des scans** dans un fichier CSV
-2. **Lancer le téléchargement** avec la commande appropriée
-3. **Surveiller la progression** dans la console
-4. **Consulter les logs** en cas de problème
-5. **Récupérer les fichiers** dans le dossier Downloads ou personnalisé
-
-## 🤝 Contribution
-
-Pour contribuer au projet:
-
-1. Fork le repository
-2. Créer une branche feature (`git checkout -b feature/AmazingFeature`)
-3. Commit les changes (`git commit -m 'Add AmazingFeature'`)
-4. Push vers la branche (`git push origin feature/AmazingFeature`)
-5. Ouvrir une Pull Request
-
-## 📜 Licence
-
-Ce projet est sous licence interne. Voir le fichier LICENSE pour plus de détails.
-
-## 📞 Support
-
-Pour toute question ou problème:
-- Consulter les logs: `logs/qualys_automation.log`
-- Vérifier la documentation Qualys API
-- Contacter l'équipe de support
-
-## 🔮 Roadmap
-
-- [ ] Interface Web (Phase 3)
-- [ ] Intégration Request Tracker (RT)
-- [ ] Support de bases de données PostgreSQL
-- [ ] Export vers d'autres formats
-- [ ] Notifications par email
-- [ ] Dashboard de monitoring
-
-## 📚 Ressources
-
-- [Documentation API Qualys](https://www.qualys.com/docs/qualys-api-vmpc-user-guide.pdf)
-- [Python Requests Documentation](https://requests.readthedocs.io/)
-- [Python Logging Documentation](https://docs.python.org/3/library/logging.html)
+![Version](https://img.shields.io/badge/version-0.6.0-blue) ![Python](https://img.shields.io/badge/python-3.8%2B-green) ![Usage](https://img.shields.io/badge/usage-interne%20Orasys-lightgrey)
 
 ---
 
-**Version:** 0.5  
-**Dernière mise à jour:** 2025-09-30
+## 📌 Sommaire
+
+1. [À quoi sert cet outil ?](#-à-quoi-sert-cet-outil-)
+2. [Démarrage rapide (5 étapes)](#-démarrage-rapide-5-étapes)
+3. [Les commandes disponibles](#-les-commandes-disponibles)
+4. [Où sont mes fichiers ?](#-où-sont-mes-fichiers-)
+5. [Documentation détaillée](#-documentation-détaillée)
+6. [Structure du projet](#-structure-du-projet)
+7. [Sécurité](#-sécurité)
+8. [Contribuer](#-contribuer)
+
+---
+
+## 🎯 À quoi sert cet outil ?
+
+**Qualys** est une plateforme de gestion des vulnérabilités : elle *scanne* des machines (serveurs, postes…) et produit des *rapports* listant les failles de sécurité trouvées.
+
+Récupérer ces résultats à la main dans l'interface web Qualys est long et répétitif (cliquer sur chaque scan, lancer chaque rapport, attendre, télécharger…). **Qualys Automation fait tout cela pour vous en une seule commande**, via l'API Qualys :
+
+| Besoin | Commande | Résultat |
+|---|---|---|
+| Savoir quels scans existent | `python main.py --get30` | Tableau des scans des 30 derniers jours + fichier CSV réutilisable |
+| Récupérer les résultats bruts de scans réseau | `python main.py --scan-reseau scans.csv --csv` | Un fichier **CSV** par scan |
+| Obtenir des rapports PDF de scans réseau | `python main.py --scan-reseau scans.csv --pdf` | Un rapport **PDF** par scan (créé, attendu puis téléchargé automatiquement) |
+| Récupérer les rapports agents (PCI) | `python main.py --scan-agent` | Les rapports *host-based* configurés, en PDF et CSV |
+
+Fonctionnalités incluses : gestion automatique des lots de rapports, reprise sur erreur réseau, surveillance du quota d'appels API, prise en charge d'un proxy, journalisation (logs) complète.
+
+---
+
+## 🚀 Démarrage rapide (5 étapes)
+
+> 💡 **Première fois ?** Suivez plutôt le guide pas à pas : **[docs/INSTALLATION.md](docs/INSTALLATION.md)**. Il explique chaque commande, pour Windows, Linux et macOS.
+
+**Prérequis :** Python 3.8 ou plus récent, Git, et un compte Qualys **avec l'accès API activé**.
+
+```powershell
+# 1. Récupérer le projet
+git clone https://github.com/0rasys/qualys-automation.git
+cd qualys-automation
+
+# 2. Créer et activer un environnement Python isolé
+python -m venv venv
+.\venv\Scripts\Activate.ps1          # Linux/macOS : source venv/bin/activate
+
+# 3. Installer les dépendances
+pip install -r requirements.txt
+
+# 4. Renseigner vos identifiants Qualys
+Copy-Item .env.example .env          # Linux/macOS : cp .env.example .env
+notepad .env                         # remplacer your_username_here / your_password_here
+
+# 5. Tester
+python main.py --get30
+```
+
+> ⚠️ **Proxy :** par défaut, l'outil passe par le proxy `http://127.0.0.1:3128`. **Si vous n'avez pas de proxy**, ouvrez `config/settings.json` et mettez `"enabled": false` dans la section `proxy`. Détails : [docs/CONFIGURATION.md](docs/CONFIGURATION.md#section-api).
+
+Si l'étape 5 affiche `✅ Connexion API réussie` puis un tableau de scans, **tout fonctionne** 🎉.
+
+---
+
+## 🧰 Les commandes disponibles
+
+Toutes les commandes se lancent depuis un terminal, avec l'environnement virtuel activé :
+
+```text
+python main.py <MODE> [OPTIONS]
+```
+
+### Modes (un seul à la fois, obligatoire)
+
+| Mode | Forme courte | Description |
+|---|---|---|
+| `--get30` | – | Liste les scans des 30 derniers jours et crée un fichier `last_30_scans_<date>.csv` directement réutilisable avec `--scan-reseau`. |
+| `--scan-reseau FICHIER.csv` | `-sr` | Télécharge les scans réseau (VM/PC) listés dans le fichier CSV. **Nécessite `--csv` ou `--pdf`.** |
+| `--scan-agent` | `-sa` | Génère et télécharge tous les rapports agents définis dans `config/templates.json`. |
+
+### Options
+
+| Option | Forme courte | Description |
+|---|---|---|
+| `--csv` | – | Avec `--scan-reseau` : télécharge les résultats bruts au format CSV (rapide). |
+| `--pdf` | – | Avec `--scan-reseau` : génère des rapports PDF (plus long, car Qualys doit les fabriquer). |
+| `--output-folder DOSSIER` | `-O` | Enregistre les fichiers dans `DOSSIER` au lieu du dossier par défaut. |
+| `--version` | `-V` | Affiche la version de l'outil. |
+| `--help` | `-h` | Affiche l'aide. |
+
+### Exemples
+
+```powershell
+# Le workflow typique en 2 temps :
+python main.py --get30                                        # 1) lister les scans → crée Downloads\last_30_scans_20261201_093000.csv
+python main.py --scan-reseau Downloads\last_30_scans_20261201_093000.csv --pdf   # 2) télécharger leurs PDF
+
+# Résultats CSV dans un dossier précis
+python main.py --scan-reseau examples\scans_exemple.csv --csv -O C:\Rapports\Decembre
+
+# Rapports agents
+python main.py --scan-agent
+```
+
+Toutes les explications (ce qui se passe à l'écran, durée, nommage des fichiers, format du CSV d'entrée) : **[docs/UTILISATION.md](docs/UTILISATION.md)**.
+
+---
+
+## 📂 Où sont mes fichiers ?
+
+| Quoi | Où (par défaut) | Modifiable via |
+|---|---|---|
+| Fichiers téléchargés | `Downloads/` **dans le dossier du projet** | `--output-folder` ou `reports.download_path` dans `config/settings.json` |
+| Journal d'exécution (logs) | `logs/qualys_automation.log` | `logging.file` dans `config/settings.json` |
+
+> ℹ️ Changement en v0.6.0 : auparavant, les fichiers allaient dans le dossier `Téléchargements` de votre profil Windows (`~/Downloads`).
+
+---
+
+## 📚 Documentation détaillée
+
+| Document | Contenu |
+|---|---|
+| [docs/INSTALLATION.md](docs/INSTALLATION.md) | Installation pas à pas (Windows, Linux, macOS), du tout début jusqu'au premier test. |
+| [docs/UTILISATION.md](docs/UTILISATION.md) | Chaque mode expliqué en détail, format du fichier CSV, fichiers produits, workflow recommandé. |
+| [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | Toutes les clés de `settings.json`, `templates.json` et `.env`, une par une. |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Fonctionnement interne : modules, flux d'exécution, appels API Qualys. Pour ceux qui veulent modifier le code. |
+| [docs/DEPANNAGE.md](docs/DEPANNAGE.md) | Messages d'erreur courants et leurs solutions, FAQ, glossaire. |
+| [CHANGELOG.md](CHANGELOG.md) | Historique des versions. |
+
+---
+
+## 🏗️ Structure du projet
+
+```text
+qualys-automation/
+├── main.py                  # Point d'entrée : c'est le fichier que l'on exécute
+├── requirements.txt         # Liste des bibliothèques Python nécessaires
+├── .env.example             # Modèle du fichier d'identifiants (à copier en .env)
+├── .env                     # VOS identifiants (à créer, jamais versionné)
+├── config/
+│   ├── settings.json        # Réglages : URL API, proxy, lots, logs…
+│   └── templates.json       # Modèles de rapports Qualys à utiliser
+├── src/
+│   ├── __init__.py          # Numéro de version
+│   ├── api/
+│   │   └── qualys_client.py # Tous les échanges avec l'API Qualys
+│   └── core/
+│       ├── config.py        # Lecture de la configuration et du .env
+│       └── exceptions.py    # Types d'erreurs propres à l'outil
+├── examples/
+│   └── scans_exemple.csv    # Exemple de fichier d'entrée pour --scan-reseau
+├── docs/                    # Documentation détaillée
+├── Downloads/               # (créé automatiquement) fichiers téléchargés
+└── logs/                    # (créé automatiquement) journaux d'exécution
+```
+
+---
+
+## 🔒 Sécurité
+
+- 🔑 Vos identifiants sont **uniquement** dans `.env`, qui est exclu de git par `.gitignore`. **Ne le commitez jamais, ne l'envoyez jamais par e-mail ou messagerie.**
+- 📄 Les dossiers `Downloads/` et `logs/`, ainsi que tous les fichiers `*.csv` et `*.pdf` (sauf `examples/`), sont aussi exclus de git : les résultats de scans contiennent des informations sensibles sur votre infrastructure.
+- 👤 Utilisez de préférence un compte Qualys dédié à l'API, avec uniquement les droits nécessaires (lecture des scans, création de rapports).
+
+---
+
+## 🤝 Contribuer
+
+1. Créer une branche : `git checkout -b feature/ma-modification`
+2. Faire et tester ses modifications (`python main.py --help`, puis un vrai test avec `--get30`)
+3. Mettre à jour `CHANGELOG.md` et, si besoin, la documentation dans `docs/`
+4. Commit, push, puis ouvrir une Pull Request vers `main`
+
+Pour publier une nouvelle version, suivez la procédure décrite dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#publier-une-nouvelle-version).
+
+---
+
+## 📜 Licence
+
+Usage interne Orasys. Aucune licence open source n'est accordée.
+
+---
+
+**Version :** 0.6.0 · **Dernière mise à jour :** 2026-12-01 · **Dépôt :** [github.com/0rasys/qualys-automation](https://github.com/0rasys/qualys-automation)

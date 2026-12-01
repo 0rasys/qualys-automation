@@ -1,36 +1,56 @@
 #!/usr/bin/env python3
 """
-Qualys Automation - Version 0.5
-CLI interface with scan type selection
+Qualys Automation - CLI de téléchargement de scans et rapports Qualys.
+Voir README.md et le dossier docs/ pour la documentation complète.
 """
 import sys
 import argparse
 import csv
 import logging
+from logging.handlers import RotatingFileHandler
 from pathlib import Path
 import time
 from typing import List, Dict, Any, Optional
 
-# Add src to Python path
-sys.path.insert(0, str(Path(__file__).parent / "src"))
+# Force UTF-8 on the console so emojis/accents don't crash on Windows (cp1252)
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError):
+        pass
 
-from src.core.config import config
+# Add project root to Python path (allows running from any directory)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from src import __version__
 from src.core.exceptions import ConfigurationError, APIError
+
+try:
+    from src.core.config import config
+except ConfigurationError as e:
+    print(f"❌ Erreur de configuration: {e}", file=sys.stderr)
+    print("💡 Consultez docs/CONFIGURATION.md", file=sys.stderr)
+    sys.exit(1)
+
 from src.api.qualys_client import QualysClient
 
 
 def setup_logging():
-    """Configure logging based on settings"""
+    """Configure logging based on settings (rotating log file, UTF-8)"""
     log_config = config.logging
     log_dir = Path(log_config.file).parent
-    log_dir.mkdir(exist_ok=True)
-    
+    log_dir.mkdir(parents=True, exist_ok=True)
+
+    handler = RotatingFileHandler(
+        log_config.file,
+        maxBytes=log_config.max_bytes,
+        backupCount=log_config.backup_count,
+        encoding="utf-8",
+    )
     logging.basicConfig(
-        level=getattr(logging, log_config.level),
+        level=getattr(logging, log_config.level.upper(), logging.INFO),
         format=log_config.format,
-        handlers=[
-            logging.FileHandler(log_config.file)
-        ]
+        handlers=[handler]
     )
     return logging.getLogger(__name__)
 
@@ -45,8 +65,17 @@ Exemples d'utilisation:
   python main.py --scan-reseau scans.csv --csv    # Télécharge les scans réseau en CSV
   python main.py --scan-reseau scans.csv --pdf    # Télécharge les scans réseau en PDF
   python main.py --scan-agent                     # Télécharge les scans agent
+  python main.py --get30                          # Liste les 30 derniers scans (et crée un CSV réutilisable)
   python main.py --scan-reseau scans.csv --pdf --output-folder ./output  # Avec dossier personnalisé
+
+Documentation complète : README.md et dossier docs/
         """
+    )
+
+    parser.add_argument(
+        '--version', '-V',
+        action='version',
+        version=f'Qualys Automation {__version__}'
     )
 
     group = parser.add_mutually_exclusive_group(required=True)
@@ -511,8 +540,8 @@ def process_get_last_30_scans(qualys_client: QualysClient, output_folder: Option
         print("-" * 100)
 
         # Save to CSV file
-        output_dir = Path(output_folder) if output_folder else Path.home() / "Downloads"
-        output_dir.mkdir(exist_ok=True)
+        output_dir = Path(output_folder) if output_folder else Path(config.reports.download_path)
+        output_dir.mkdir(parents=True, exist_ok=True)
 
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         filename = f"last_30_scans_{timestamp}.csv"
@@ -552,16 +581,16 @@ def process_get_last_30_scans(qualys_client: QualysClient, output_folder: Option
 
 
 def main():
-    """Main entry point for Qualys Automation v0.5"""
-    
-    # Setup logging first
+    """Main entry point for Qualys Automation"""
+
+    # Parse arguments first (so --help / --version work without any setup)
+    args = parse_arguments()
+
+    # Setup logging
     logger = setup_logging()
     logger.info("=" * 50)
-    logger.info("Qualys Automation v0.5 - Démarrage")
+    logger.info(f"Qualys Automation v{__version__} - Démarrage")
     logger.info("=" * 50)
-
-    # Parse arguments
-    args = parse_arguments()
 
     # Validate format options for --scan-reseau
     if args.scan_reseau and not (args.csv or args.pdf):
@@ -585,7 +614,7 @@ def main():
         print("❌ Erreur: Spécifiez --scan-reseau, --scan-agent ou --get30")
         return 1
 
-    print("🚀 Qualys Automation - Version 0.5")
+    print(f"🚀 Qualys Automation - Version {__version__}")
     print("=" * 50)
     print(f"Mode: Scans {scan_type_display}")
     print()
