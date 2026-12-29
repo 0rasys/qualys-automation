@@ -253,7 +253,7 @@ Tous les autres réglages sont décrits dans [CONFIGURATION.md](CONFIGURATION.md
 python main.py --version
 ```
 
-Cette commande doit afficher `Qualys Automation 0.6.0`. Lancez ensuite un vrai test (lecture seule, ne modifie rien dans Qualys) :
+Cette commande doit afficher `Qualys Automation 0.6.1`. Lancez ensuite un vrai test (lecture seule, ne modifie rien dans Qualys) :
 
 ```powershell
 python main.py --get30
@@ -262,7 +262,7 @@ python main.py --get30
 Résultat attendu :
 
 ```text
-🚀 Qualys Automation - Version 0.6.0
+🚀 Qualys Automation - Version 0.6.1
 ==================================================
 Mode: Scans get30
 

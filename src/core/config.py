@@ -32,6 +32,7 @@ class APIConfig:
     password: str
     proxy_url: Optional[str] = None
     timeout: int = 30
+    download_timeout: int = 600
     max_retries: int = 3
 
 
@@ -117,6 +118,7 @@ class ConfigManager:
             password=os.getenv("QUALYS_PASSWORD"),
             proxy_url=api_config["proxy"]["url"] if api_config["proxy"]["enabled"] else None,
             timeout=api_config.get("timeout", 30),
+            download_timeout=api_config.get("download_timeout", 600),
             max_retries=api_config.get("max_retries", 3)
         )
     

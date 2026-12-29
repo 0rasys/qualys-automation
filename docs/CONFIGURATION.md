@@ -67,6 +67,7 @@ Fichier complet livré par défaut :
   "api": {
     "base_url": "qualysapi.qualys.eu",
     "timeout": 30,
+    "download_timeout": 600,
     "max_retries": 3,
     "proxy": {
       "enabled": true,
@@ -108,7 +109,8 @@ Fichier complet livré par défaut :
 | Clé | Type | Défaut | Utilisé ? | Description |
 |---|---|---|---|---|
 | `base_url` | texte | `qualysapi.qualys.eu` | ✅ | Adresse du serveur API de **votre** plateforme Qualys, **sans** `https://`. Voir le tableau de correspondance dans [INSTALLATION.md, étape 7](INSTALLATION.md#a-ladresse-de-lapi-base_url). |
-| `timeout` | nombre (s) | `30` | ✅ | Temps maximum d'attente d'une réponse du serveur. Augmentez-le (par ex. `120`) si vous avez des erreurs `Read timed out` sur de gros téléchargements. |
+| `timeout` | nombre (s) | `30` | ✅ | Temps maximum d'attente d'une réponse du serveur, hors téléchargements. |
+| `download_timeout` | nombre (s) | `600` | ✅ | Idem pour les téléchargements de scans et de rapports, que Qualys peut mettre plus de 30 s à préparer. Une valeur trop basse provoque des erreurs `409 Conflict`. |
 | `max_retries` | nombre | `3` | ✅ | Nombre de nouvelles tentatives après une erreur réseau ou HTTP. Les tentatives sont espacées de 1 s, 2 s, 4 s… |
 | `proxy.enabled` | `true`/`false` | `true` | ✅ | `true` = passer par le proxy indiqué dans `url`. **Mettez `false` si vous n'avez pas de proxy.** |
 | `proxy.url` | texte | `http://127.0.0.1:3128` | ✅ | Adresse du proxy, sous la forme `http://hote:port`. Si le proxy demande une authentification : `http://utilisateur:motdepasse@hote:port`. |

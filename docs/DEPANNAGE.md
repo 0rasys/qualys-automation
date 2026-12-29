@@ -129,11 +129,11 @@ python main.py --get30
 
 ### `… Read timed out` / `ConnectTimeout`
 
-Le serveur met trop de temps à répondre. Augmentez `api.timeout` dans `settings.json` (par ex. `120`) et vérifiez la qualité de votre connexion.
+Le serveur met trop de temps à répondre. Augmentez `api.timeout` dans `settings.json` (par ex. `120`), ou `api.download_timeout` si l'erreur survient pendant un téléchargement, et vérifiez la qualité de votre connexion.
 
 ### `… 409 Client Error: Conflict`
 
-Qualys refuse la requête car **trop d'appels simultanés** sont en cours sur le compte : un autre script ou un collègue utilise peut-être le même compte. Attendez quelques minutes puis relancez. Réduisez aussi `batch_size` si l'erreur survient pendant la création des rapports.
+Qualys refuse la requête car **trop d'appels simultanés** sont en cours sur le compte : un autre script ou un collègue utilise peut-être le même compte. L'outil patiente et réessaie tout seul ; si l'erreur persiste, attendez quelques minutes puis relancez. Vérifiez aussi que `api.download_timeout` n'est pas trop bas (600 s par défaut) : un téléchargement coupé trop tôt continue côté Qualys et bloque la tentative suivante. Réduisez aussi `batch_size` si l'erreur survient pendant la création des rapports.
 
 ### `⚠️ ATTENTION: Seulement X requêtes API restantes!` / `Continuer quand même? (oui/non)`
 
