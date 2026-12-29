@@ -2,7 +2,7 @@
 
 > Outil en ligne de commande (Python) qui **télécharge automatiquement des scans et des rapports depuis Qualys**, sans passer par l'interface web.
 
-![Version](https://img.shields.io/badge/version-0.6.0-blue) ![Python](https://img.shields.io/badge/python-3.8%2B-green) ![Usage](https://img.shields.io/badge/usage-interne%20Orasys-lightgrey)
+![Version](https://img.shields.io/badge/version-0.6.1-blue) ![Python](https://img.shields.io/badge/python-3.8%2B-green) ![Usage](https://img.shields.io/badge/usage-interne%20Orasys-lightgrey)
 
 ---
 
@@ -188,4 +188,4 @@ Usage interne Orasys. Aucune licence open source n'est accordée.
 
 ---
 
-**Version :** 0.6.0 · **Dernière mise à jour :** 2026-12-01 · **Dépôt :** [github.com/0rasys/qualys-automation](https://github.com/0rasys/qualys-automation)
+**Version :** 0.6.1 · **Dernière mise à jour :** 2026-12-29 · **Dépôt :** [github.com/0rasys/qualys-automation](https://github.com/0rasys/qualys-automation)

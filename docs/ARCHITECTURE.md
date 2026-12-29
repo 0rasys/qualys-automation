@@ -131,7 +131,7 @@ Identique au mode PDF, à deux différences près :
 
 | Méthode | Rôle |
 |---|---|
-| `_make_request(method, endpoint, **kwargs)` | **Point de passage unique** de toutes les requêtes. Il ajoute le timeout, vérifie le quota, réessaie en cas d'erreur réseau ou HTTP (`max_retries`, attente exponentielle 1-2-4 s), attend 60 s sur un HTTP 429 et lève `AuthenticationError` sur un 401. |
+| `_make_request(method, endpoint, **kwargs)` | **Point de passage unique** de toutes les requêtes. Il ajoute le timeout, vérifie le quota, réessaie en cas d'erreur réseau ou HTTP (`max_retries`, attente exponentielle 1-2-4 s), attend 60 s sur un HTTP 429, attend la durée indiquée par Qualys (sinon 30-60-90 s) sur un HTTP 409 et lève `AuthenticationError` sur un 401. |
 | `_check_rate_limit()` / `_update_rate_limit_info()` | Lisent l'en-tête `X-RateLimit-Remaining` et alertent, voire demandent une confirmation, quand le quota est presque épuisé. |
 | `_parse_xml_response()` | Analyse le XML renvoyé par Qualys (`ParsingError` en cas d'échec). |
 | `_get_download_dir(path)` | Détermine le dossier de sortie (`--output-folder`, sinon `download_path`) et le crée. |

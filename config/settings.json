@@ -2,6 +2,7 @@
   "api": {
     "base_url": "qualysapi.qualys.eu",
     "timeout": 30,
+    "download_timeout": 600,
     "max_retries": 3,
     "proxy": {
       "enabled": true,

@@ -18,6 +18,9 @@ from ..core.exceptions import APIError, AuthenticationError, ParsingError
 class QualysClient:
     """Qualys API client with improved error handling, rate limiting and report management"""
     
+    # Longest pause accepted when Qualys answers 409 (concurrency/rate limit)
+    MAX_CONFLICT_WAIT = 300
+
     def __init__(self, api_config: APIConfig, reports_config=None):
         self.config = api_config
         self.base_url = f"https://{api_config.base_url}"
@@ -84,6 +87,17 @@ class QualysClient:
                     time.sleep(60)  # Wait 1 minute before retry
                     continue
                 
+                # Qualys returns 409 when the concurrency or rate limit is reached:
+                # wait long enough for the running call to finish before retrying
+                if response.status_code == 409 and attempt < self.config.max_retries:
+                    wait = self._conflict_wait(response, attempt)
+                    if wait > self.MAX_CONFLICT_WAIT:
+                        raise APIError(f"Limite d'appels Qualys atteinte (HTTP 409), réessayez dans {wait} s")
+                    response.close()
+                    print(f"⏳ Qualys occupé (HTTP 409), nouvelle tentative dans {wait} s...")
+                    time.sleep(wait)
+                    continue
+
                 # Check for other HTTP errors
                 response.raise_for_status()
                 
@@ -98,6 +112,15 @@ class QualysClient:
         
         raise APIError("Unexpected error in request handling")
     
+    @staticmethod
+    def _conflict_wait(response: requests.Response, attempt: int) -> int:
+        """Seconds to wait after a 409: Qualys' own hint if given, else 30/60/90..."""
+        try:
+            hint = int(response.headers.get('X-RateLimit-ToWait-Sec', 0))
+        except ValueError:
+            hint = 0
+        return hint if hint > 0 else 30 * (attempt + 1)
+
     def _get_download_dir(self, download_path: Optional[str] = None) -> Path:
         """
         Return the download directory (created if needed).
@@ -216,7 +239,8 @@ class QualysClient:
                 'output_format': 'csv'
             }
 
-            response = self._make_request('POST', '/api/2.0/fo/scan/', data=data, stream=True)
+            response = self._make_request('POST', '/api/2.0/fo/scan/', data=data, stream=True,
+                                          timeout=self.config.download_timeout)
 
             # Generate filename
             safe_ref = scan_ref.replace('/', '_').replace('\\', '_')
@@ -255,7 +279,8 @@ class QualysClient:
                 'output_format': output_format
             }
 
-            response = self._make_request('POST', '/api/2.0/fo/scan/', data=data, stream=True)
+            response = self._make_request('POST', '/api/2.0/fo/scan/', data=data, stream=True,
+                                          timeout=self.config.download_timeout)
 
             # Determine file extension based on output format
             if output_format.lower() in ['csv', 'csv_extended']:
@@ -414,7 +439,8 @@ class QualysClient:
             # Download the report
             fetch_data = {'action': 'fetch', 'id': report_id}
             fetch_response = self._make_request('POST', '/api/2.0/fo/report/', 
-                                              data=fetch_data, stream=True)
+                                              data=fetch_data, stream=True,
+                                              timeout=self.config.download_timeout)
             
             # Save to file
             with open(filepath, 'wb') as f:

@@ -6,6 +6,17 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ---
 
+## [0.6.1] - 2026-12-29
+
+### 🐛 Corrigé
+- `--scan-reseau --csv` échouait avec `409 Client Error: Conflict`. Le timeout de 30 s, réellement appliqué depuis la v0.6.0, coupait les téléchargements de scans plus longs ; la nouvelle tentative était alors refusée par Qualys, le premier appel étant encore en cours.
+- Après un HTTP 409, l'outil attend la durée indiquée par Qualys (sinon 30, 60 puis 90 s) avant de réessayer, au lieu de 1, 2 puis 4 s.
+
+### ✨ Ajouté
+- `api.download_timeout` (600 s par défaut) : timeout propre aux téléchargements de scans et de rapports.
+
+---
+
 ## [0.6.0] - 2026-12-01
 
 ### 📚 Documentation
@@ -69,4 +80,5 @@ Refactoring majeur.
 
 Versions initiales (branche `dev-v0.3`) : téléchargement de scans réseau CSV/PDF et de rapports agents.
 
+[0.6.1]: https://github.com/0rasys/qualys-automation/releases/tag/v0.6.1
 [0.6.0]: https://github.com/0rasys/qualys-automation/releases/tag/v0.6.0
